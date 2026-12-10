@@ -29,7 +29,8 @@ release, so Jellyfin never takes an upstream build for a newer one. `n` must
 stay below 1000; the build fails otherwise. `build.yaml` keeps upstream's
 `version` for local builds; CI passes the fork's version to JPRM.
 
-The plugin keeps upstream's name (`SSO Authentication`), GUID
+The plugin keeps upstream's names (`SSO Authentication` in `meta.json` and
+the folder, `SSO-Auth` in `/Plugins` and the dashboard), GUID
 (`505ce9d1-d916-42fa-86ca-673ef241d7df`) and assembly (`SSO-Auth.dll`), so it
 reads an existing `plugins/configurations/SSO-Auth.xml`.
 
@@ -99,7 +100,8 @@ to it. Its jobs are the required checks:
   `/Startup/User`, `/Startup/Complete`) and signs in. Then:
   - the legacy `X-Emby-Token` header is refused (401) and the
     `Authorization: MediaBrowser …, Token="…"` header works;
-  - `/Plugins` lists `SSO Authentication` at the built version as `Active`;
+  - `/Plugins` lists the plugin (GUID above, runtime name `SSO-Auth`) at the
+    built version as `Active`;
   - `POST /sso/OID/Add/quickme` accepts the cluster's provider configuration
     (pointed at the public `https://demo.duendesoftware.com`, whose endpoints
     share the issuer's host as the default endpoint validation requires;

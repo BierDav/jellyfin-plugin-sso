@@ -84,10 +84,11 @@ pass "legacy X-Emby-Token refused (401), Authorization: MediaBrowser … Token a
 
 # --- The plugin is loaded ---------------------------------------------------
 api "$JF/Plugins" | jq -c '.[] | {Name, Version, Id, Status}'
-api "$JF/Plugins" | jq -e --arg id "$PLUGIN_GUID" --arg v "$PLUGIN_VERSION" --arg n "$PLUGIN_NAME" \
-  '[.[] | select((.Id | gsub("-"; "")) == $id)] | length == 1 and .[0].Status == "Active" and .[0].Version == $v and .[0].Name == $n' >/dev/null \
-  || fail "/Plugins does not list $PLUGIN_NAME $PLUGIN_VERSION as Active"
-pass "/Plugins lists $PLUGIN_NAME $PLUGIN_VERSION as Active"
+# The folder carries meta.json's name; /Plugins the plugin class's Name (SSO-Auth).
+api "$JF/Plugins" | jq -e --arg id "$PLUGIN_GUID" --arg v "$PLUGIN_VERSION" \
+  '[.[] | select((.Id | gsub("-"; "")) == $id)] | length == 1 and .[0].Status == "Active" and .[0].Version == $v and .[0].Name == "SSO-Auth"' >/dev/null \
+  || fail "/Plugins does not list SSO-Auth $PLUGIN_VERSION as Active"
+pass "/Plugins lists SSO-Auth $PLUGIN_VERSION ($PLUGIN_GUID) as Active, loaded from plugins/${PLUGIN_NAME}_${PLUGIN_VERSION}/"
 
 # --- The bootstrap's provider configuration ---------------------------------
 # Exactly the fields the cluster posts; only the endpoint and client differ.

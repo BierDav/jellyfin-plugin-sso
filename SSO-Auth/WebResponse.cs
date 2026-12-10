@@ -444,8 +444,10 @@ async function link(request) {
        xhr.setRequestHeader('Content-Type', 'application/json');
        xhr.setRequestHeader('Accept', 'application/json');
 
+       // Jellyfin 12 accepts only the standard Authorization header by default
+       // (EnableLegacyAuthorization is off).
        xhr.setRequestHeader(
-           'X-Emby-Authorization', 
+           'Authorization',
            `MediaBrowser Client=""${request.appName}"",Device=""${request.deviceName}"",DeviceId=""${request.deviceId}"",Version=""${request.appVersion}"",Token=""${jfToken}""`)
 
        xhr.onload = function(e) {

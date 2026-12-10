@@ -49,14 +49,17 @@ docker run -d --name jellyfin --network host \
 
 wait_for() {
   local url=$1 name=$2 container=$3
-  for _ in $(seq 1 120); do
+  for _ in $(seq 1 150); do
     if curl -fsS -o /dev/null "$url" 2>/dev/null; then return 0; fi
     [[ "$(docker inspect -f '{{.State.Running}}' "$container")" == true ]] || fail "$name exited"
     sleep 2
   done
   fail "$name did not answer $url"
 }
-wait_for "$JF/System/Info/Public" Jellyfin jellyfin
+# While it starts, Jellyfin 12 runs a setup server on the same port that
+# answers /System/Info/Public and 503 elsewhere; /Startup/Configuration
+# (anonymous until the wizard is complete) comes only from the real server.
+wait_for "$JF/Startup/Configuration" Jellyfin jellyfin
 wait_for "$IDP/mock/.well-known/openid-configuration" "the mock OpenID provider" oidc
 curl -fsS "$JF/System/Info/Public" | jq -c '{Version, StartupWizardCompleted}'
 

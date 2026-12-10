@@ -1,0 +1,45 @@
+# fork-kit (https://github.com/BierDav/fork-kit) keeps this fork merged with
+# 9p4/jellyfin-plugin-sso's newest release tag through one sync pull request,
+# opened by the central fork-kit workflow. See docs/custom-fork.md.
+
+[upstream]
+url = "https://github.com/9p4/jellyfin-plugin-sso.git"
+# The highest four-part release tag (v4.0.0.4). Not "release": upstream is
+# archived and its GitHub "latest release" is v4.0.0.3, older than v4.0.0.4.
+track = 'tag:v\d+\.\d+\.\d+\.\d+'
+
+[fork]
+branch = "patched"
+
+[ledger]
+ignore = [".github/workflows/fork-kit.yml", ".fork-kit.toml", "docs/custom-fork.md"]
+
+# Upstream has no tests. The jellyfin-12 patch adds SSO-Auth.Tests (dotnet test
+# and node --test), and the plugin-release patch's smoke test runs the zip in
+# the Jellyfin 12 server image.
+
+[[patch]]
+id = "jellyfin-12"
+summary = "Jellyfin 12: .NET 10, Jellyfin 12.4 packages, targetAbi 12.0.0.0, and the standard Authorization header (legacy authorization is off in 12)"
+paths = [
+  "build.yaml",
+  "SSO-Auth.sln",
+  "SSO-Auth/SSO-Auth.csproj",
+  "SSO-Auth/Lib/Lib.fsproj",
+  "SSO-Auth/WebResponse.cs",
+  "SSO-Auth/Views/jellyfin-apiClient.esm.min.js",
+  "SSO-Auth.Tests/**",
+]
+tests = [
+  "SSO-Auth.Tests/AuthorizationHeaderTests.cs",
+  "SSO-Auth.Tests/OidConfigTests.cs",
+  "SSO-Auth.Tests/js/apiclient.test.mjs",
+]
+upstream = "none"
+
+[[patch]]
+id = "plugin-release"
+summary = "Build the plugin zip with JPRM, smoke-test it in the Jellyfin 12 image, release it as <upstream>-custom.<n> with a plugin repository manifest"
+paths = [".github/workflows/custom-release.yml", ".github/smoke-test.sh"]
+tests = [".github/smoke-test.sh"]
+upstream = "none"

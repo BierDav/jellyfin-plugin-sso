@@ -449,3 +449,6 @@ $RECYCLE.BIN/
 ##
 .vscode/*
 .vscode
+
+# Callback pages written by CallbackPageTests.cs for js/callback.test.mjs
+SSO-Auth.Tests/js/generated/

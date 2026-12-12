@@ -461,23 +461,64 @@ async function link(request) {
     })
 }
 
+function serverStored() {
+    const creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || 'null');
+    const server = creds && creds['Servers'] && creds['Servers'][0];
+    return !!(server && server['Id'] != null);
+}
+
+// The Jellyfin apps that wrap the web client (Jellyfin for Android, for
+// example) hand it their own device through window.NativeShell.AppHost, in the
+// web client this page loads into the iframe below. That web client never
+// writes _deviceId2, so waiting for it would never end. Sign in as the app's
+// device instead, so the token belongs to the app that will use it.
+function nativeAppHost() {
+    try {
+        const frame = document.getElementById('iframe-main').contentWindow;
+        const shell = window.NativeShell || (frame && frame.NativeShell);
+        const host = shell && shell.AppHost;
+        return host && typeof host.deviceId === 'function' ? host : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function clientDevice() {
+    const host = nativeAppHost();
+    if (host) {
+        const deviceId = host.deviceId();
+        if (!deviceId) return null;
+        return {
+            deviceId,
+            appName: host.appName(),
+            appVersion: host.appVersion(),
+            deviceName: host.deviceName()
+        };
+    }
+    const deviceId = localStorage.getItem('_deviceId2');
+    if (deviceId == null) return null;
+    return {deviceId, appName: 'Jellyfin Web', appVersion: '10.8.0', deviceName: getDeviceName()};
+}
+
 async function main() {
     localStorage.removeItem('jellyfin_credentials');
     document.getElementById('iframe-main').src = '" + punycodeBaseUrl + @"/web/index.html';
 
     var data = '" + data + @"';
-    while (localStorage.getItem(""_deviceId2"") == null ||
-        localStorage.getItem(""jellyfin_credentials"") == null ||
-        JSON.parse(localStorage.getItem(""jellyfin_credentials""))['Servers'][0]['Id'] == null) {
-        // If localStorage isn't initialized yet, try again.
+    // Wait for the web client in the iframe to store the server; by then an
+    // app has set up its NativeShell, and a browser has written _deviceId2.
+    var device = null;
+    while (!serverStored() || (device = clientDevice()) == null) {
         await sleep(100);
     }
-    var deviceId = localStorage.getItem(""_deviceId2"");
-    var appName = ""Jellyfin Web"";
-    var appVersion = ""10.8.0"";
-    var deviceName = getDeviceName();
 
-    var request = {deviceId, appName, appVersion, deviceName, data};
+    var request = {
+        deviceId: device.deviceId,
+        appName: device.appName,
+        appVersion: device.appVersion,
+        deviceName: device.deviceName,
+        data
+    };
 
     if (" + $"{isLinking}".ToLower() + @") await link(request);
 

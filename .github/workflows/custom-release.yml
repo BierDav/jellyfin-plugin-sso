@@ -52,7 +52,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
-      - name: Bundled API client
+      # Reads the callback pages dotnet test writes to SSO-Auth.Tests/js/generated.
+      - name: Callback page and bundled API client
         run: node --test SSO-Auth.Tests/js/*.test.mjs
 
   # The plugin zip, as upstream builds it (build.yml: the JPRM action), with

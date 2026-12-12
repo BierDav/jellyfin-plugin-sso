@@ -43,3 +43,18 @@ summary = "Build the plugin zip with JPRM, smoke-test it in the Jellyfin 12 imag
 paths = [".github/workflows/custom-release.yml", ".github/smoke-test.sh"]
 tests = [".github/smoke-test.sh"]
 upstream = "none"
+
+[[patch]]
+id = "native-app-sign-in"
+summary = "The callback page signs apps that wrap the web client (Jellyfin for Android) in as their NativeShell device instead of waiting for the browser's _deviceId2"
+paths = [
+  "SSO-Auth/WebResponse.cs",
+  "SSO-Auth.Tests/CallbackPageTests.cs",
+  "SSO-Auth.Tests/js/callback.test.mjs",
+  ".gitignore",
+]
+tests = [
+  "SSO-Auth.Tests/CallbackPageTests.cs",
+  "SSO-Auth.Tests/js/callback.test.mjs",
+]
+upstream = "none"

@@ -49,6 +49,17 @@ reads an existing `plugins/configurations/SSO-Auth.xml`.
 - **`plugin-release`**: `custom-release.yml` builds the zip with upstream's own
   method (the JPRM action and `build.yaml`), smoke-tests it in the Jellyfin 12
   server image (`.github/smoke-test.sh`), and releases it.
+- **`native-app-sign-in`**: the callback page (`WebResponse.cs`) waited for
+  the web client in its iframe to write `_deviceId2`. The apps that wrap the
+  web client, such as Jellyfin for Android, give it their device through
+  `window.NativeShell.AppHost` instead and never write `_deviceId2`, so the
+  page stayed at "Logging in..." in them. It now signs in as the app's device
+  (id, name, app name and version from `NativeShell.AppHost`) when the iframe
+  has a `NativeShell`, and as the browser's `_deviceId2` otherwise. It also
+  waits safely while the stored credentials have no server yet.
+  `CallbackPageTests.cs` writes the page to `SSO-Auth.Tests/js/generated/`,
+  and `js/callback.test.mjs` runs its script in a simulated browser and a
+  simulated app.
 
 Everything else is 9p4's code as released. The Jellyfin 12 API changes that
 touch plugins (`IUserManager.Users` → `GetUsers()`, `RenameUser` and friends
@@ -88,8 +99,10 @@ uvx --from jprm==1.1.0 jprm plugin build . -o _dist -v 4.0.0.4001 --dotnet-frame
 to it. Its jobs are the required checks:
 
 - `test`: upstream's .NET workflow (`dotnet.yml`, disabled here: restore,
-  build with warnings as errors, test), plus the bundled API client under
-  Node, which must send the `Authorization` header and `ApiKey`.
+  build with warnings as errors, test), then the JavaScript tests under Node:
+  the bundled API client must send the `Authorization` header and `ApiKey`,
+  and the callback page must sign in from a browser and from an app. They read
+  the pages `dotnet test` writes, so run `dotnet test` first.
 - `build`: the JPRM action from upstream's `build.yml` with the fork's version.
   Checks `meta.json` (version, `targetAbi`, GUID) and the DLLs in the zip, and
   writes the `.sha256`.
